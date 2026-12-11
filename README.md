@@ -129,3 +129,8 @@ smart link resolves to the App Store for iOS and Google Play for Android.
 `pages/company_page.py` models the Why MultiBank Group page at
 `/en-AE/company`; `tests/test_company_page.py` checks its headings, statistics,
 and section copy.
+
+`tests/test_navigation_regressions.py` checks handling for invalid routes,
+missing or server-error responses across homepage navigation links, horizontal
+overflow at a 375px mobile viewport, and bounded timeouts when expected page
+content is missing.
