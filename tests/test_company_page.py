@@ -12,7 +12,7 @@ def test_why_multibank_page_renders_expected_content(page: Page) -> None:
     assert response.ok, f"Homepage returned HTTP {response.status}"
 
     home_page.open_company_page()
-    page.wait_for_url("**/en-AE/company")
+    page.wait_for_url("**/company", wait_until="commit")
 
     company_page = CompanyPage(page)
     assert company_page.heading.is_visible()

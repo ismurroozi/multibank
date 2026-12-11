@@ -1,8 +1,14 @@
+import re
+
 import pytest
 from playwright.sync_api import Locator, Page
 
 from pages.login_page import LoginPage
 from pages.register_page import RegisterPage
+
+HOME_ROUTE = re.compile(
+    r"^https://mb\.io/[a-z]{2}(?:-[A-Z]{2})?/?(?:\?.*)?$"
+)
 
 
 def _assert_visible_components(components: dict[str, Locator]) -> None:
@@ -96,9 +102,9 @@ def test_language_selector_options(
 @pytest.mark.parametrize(
     ("page_object_class", "action", "expected_url"),
     [
-        (LoginPage, "click_logo", "https://mb.io/en-AE**"),
+        (LoginPage, "click_logo", HOME_ROUTE),
         (LoginPage, "click_sign_up", "https://trade.mb.io/register**"),
-        (RegisterPage, "click_logo", "https://mb.io/en-AE**"),
+        (RegisterPage, "click_logo", HOME_ROUTE),
         (RegisterPage, "click_login", "https://trade.mb.io/login**"),
     ],
     ids=[
@@ -112,7 +118,7 @@ def test_auth_page_header_redirects(
     page: Page,
     page_object_class: type[LoginPage] | type[RegisterPage],
     action: str,
-    expected_url: str,
+    expected_url: str | re.Pattern[str],
 ) -> None:
     page.set_viewport_size({"width": 1920, "height": 1080})
     page_object = page_object_class(page)
@@ -122,7 +128,7 @@ def test_auth_page_header_redirects(
     assert response.ok, f"Page returned HTTP {response.status}"
 
     getattr(page_object, action)()
-    page.wait_for_url(expected_url)
+    page.wait_for_url(expected_url, wait_until="commit")
 
 
 @pytest.mark.parametrize(

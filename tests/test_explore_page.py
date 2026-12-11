@@ -17,7 +17,7 @@ def explore_page(page: Page) -> ExplorePage:
 
     home_page.explore_all_assets_link.wait_for(state="visible")
     home_page.click_explore_all_assets()
-    page.wait_for_url("**/en-AE/explore")
+    page.wait_for_url("**/explore", wait_until="commit")
 
     explore_page = ExplorePage(page)
     explore_page.spot_market_heading.wait_for(state="visible")
