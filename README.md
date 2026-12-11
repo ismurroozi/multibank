@@ -121,4 +121,11 @@ account actions. Its `click_explore_all_assets()` action opens the Explore
 page, modeled by `pages/explore_page.py`. Tests in
 `tests/test_explore_page.py` verify the Spot market section, category selection
 and grouping, and trading-pair symbols, names, prices, percentage changes, and
-chart cells.
+chart cells. They also verify that the Explore page's promotional banners
+appear before the Spot market section.
+
+`tests/test_app_download_links.py` verifies that the homepage app download
+smart link resolves to the App Store for iOS and Google Play for Android.
+`pages/company_page.py` models the Why MultiBank Group page at
+`/en-AE/company`; `tests/test_company_page.py` checks its headings, statistics,
+and section copy.

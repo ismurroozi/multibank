@@ -31,6 +31,41 @@ def test_spot_market_renders_trading_pairs(explore_page: ExplorePage) -> None:
     assert explore_page.trading_pair_rows.count() > 0
 
 
+def test_marketing_banners_render_before_spot_market(
+    explore_page: ExplorePage,
+) -> None:
+    assert explore_page.marketing_banner_heading.is_visible()
+    assert explore_page.marketing_banner_section.is_visible()
+    assert explore_page.marketing_banner_cards.count() == 3
+    assert explore_page.marketing_banner_section.evaluate(
+        """banner => {
+            const spotHeading = [...document.querySelectorAll("h2")]
+                .find(heading => heading.innerText.trim() === "Spot market");
+            return Boolean(
+                spotHeading &&
+                (banner.compareDocumentPosition(spotHeading) &
+                    Node.DOCUMENT_POSITION_FOLLOWING)
+            );
+        }"""
+    ), "Marketing banners are not rendered before the Spot market section"
+
+    expected_banners = (
+        ("Earn interest on your assets", "Up to 25% APY", "Earn rewards"),
+        ("Get crypto with your card", "Instant buy", "Instant buy crypto"),
+        (
+            "Deposits using card or wire transfer",
+            "Top up today",
+            "Deposit funds",
+        ),
+    )
+    for index, (title, description, image_alt) in enumerate(expected_banners):
+        banner = explore_page.marketing_banner_cards.nth(index)
+        assert banner.is_visible(), f"Marketing banner {title!r} is not visible"
+        assert banner.get_by_text(title, exact=True).is_visible()
+        assert banner.get_by_text(description, exact=True).is_visible()
+        assert banner.get_by_role("img", name=image_alt).is_visible()
+
+
 def test_trading_pairs_are_grouped_by_category(explore_page: ExplorePage) -> None:
     category_symbols: dict[str, set[str]] = {}
 

@@ -50,6 +50,9 @@ class HomePage:
     def open(self) -> Response | None:
         return self.page.goto(self.URL)
 
+    def open_company_page(self) -> None:
+        self.company_link.click()
+
     def click_sign_in(self) -> None:
         self.sign_in_link.click()
 

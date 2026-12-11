@@ -7,6 +7,15 @@ class ExplorePage:
 
     def __init__(self, page: Page) -> None:
         self.page = page
+        self.marketing_banner_heading = page.get_by_role(
+            "heading", name="Markets at your fingertips"
+        )
+        self.marketing_banner_section = self.marketing_banner_heading.locator(
+            "xpath=.."
+        )
+        self.marketing_banner_cards = self.marketing_banner_section.locator(
+            "div.overflow-x-auto > *"
+        )
         self.spot_market_heading = page.get_by_role("heading", name="Spot market")
         self.spot_market_section = self.spot_market_heading.locator("xpath=../..")
         self.category_buttons = {
