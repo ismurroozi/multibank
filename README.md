@@ -33,3 +33,83 @@ that the server returns a successful HTTP response. The default base URL is
 ```sh
 python -m pytest --base-url http://127.0.0.1:8080
 ```
+
+## Login page object
+
+`pages/login_page.py` provides a `LoginPage` object for the mb.io login form.
+Use it from a test with Playwright's `page` fixture:
+
+```python
+from pages.login_page import LoginPage
+
+
+def test_login_form(page):
+    login_page = LoginPage(page)
+    login_page.open()
+
+    assert login_page.logo_link.is_visible()
+    assert login_page.sign_up_button.is_visible()
+    assert login_page.language_selector_button.is_visible()
+    assert login_page.email_input.is_visible()
+    assert login_page.password_input.is_visible()
+```
+
+The page object exposes the header's logo, Sign up button, and language
+selector, with `click_logo()`, `click_sign_up()`, and
+`open_language_selector()` actions. It also provides
+`fill_credentials(email, password)` and `submit()` for authorized test
+accounts. It does not bypass CAPTCHA or other interactive verification.
+The shared language selector component is available as
+`login_page.language_selector`; call `select("Français")` after opening it to
+choose a language.
+
+## Register page object
+
+`pages/register_page.py` provides a `RegisterPage` object for the mb.io
+registration form, including its shared header and Log In button:
+
+```python
+from pages.register_page import RegisterPage
+
+
+def test_register_form(page):
+    register_page = RegisterPage(page)
+    register_page.open()
+
+    assert register_page.logo_link.is_visible()
+    assert register_page.login_button.is_visible()
+    assert register_page.language_selector_button.is_visible()
+    assert register_page.email_input.is_visible()
+    assert register_page.password_input.is_visible()
+```
+
+The page object also exposes the age/privacy certification switch, Privacy
+policy link, Next button, and form's Log In link, with methods to interact with
+them. Registration tests should use authorized test data and must not bypass
+CAPTCHA or other interactive verification.
+Its shared language selector is available as
+`register_page.language_selector`, with the same language options and methods
+as the login page object.
+
+## Company homepage page object
+
+`pages/home_page.py` provides a `HomePage` object for the mb.io company
+homepage:
+
+```python
+from pages.home_page import HomePage
+
+
+def test_homepage_navigation(page):
+    home_page = HomePage(page)
+    home_page.open()
+
+    assert home_page.hero_heading.is_visible()
+    assert home_page.sign_in_link.is_visible()
+    assert home_page.sign_up_link.is_visible()
+```
+
+The page object exposes the main navigation, hero content, app download and
+account links, and the responsive menu button. Use `click_sign_in()`,
+`click_sign_up()`, or `click_open_account()` to follow the corresponding
+account actions.
