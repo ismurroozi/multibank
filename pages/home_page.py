@@ -41,6 +41,8 @@ class HomePage:
             "link", name="Open an account"
         )
         self.open_menu_button = page.get_by_role("button", name="Open menu")
+        self.mobile_menu = page.get_by_role("dialog")
+        self.mobile_navigation = self.mobile_menu.get_by_role("navigation")
 
     def open(self) -> Response | None:
         return self.page.goto(self.URL)

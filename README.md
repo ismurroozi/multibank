@@ -20,19 +20,22 @@ On Linux CI, install the browser's system dependencies with
 
 ## Run the checks
 
-Start the frontend, then run:
+The page-object checks navigate to the live mb.io pages, so they require
+network access. Run:
 
 ```sh
 python -m pytest
 ```
 
-The homepage smoke test in `tests/test_homepage.py` navigates to `/` and checks
-that the server returns a successful HTTP response. The default base URL is
-`http://127.0.0.1:3000`; override it for another frontend URL with:
+To run only the page-object checks:
 
 ```sh
-python -m pytest --base-url http://127.0.0.1:8080
+python -m pytest tests/test_homepage.py tests/test_auth_page_objects.py
 ```
+
+The auth page tests also verify that the header logo and account links navigate
+to the expected pages, and that choosing Français changes the login or
+registration route to its French version.
 
 ## Login page object
 
