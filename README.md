@@ -35,7 +35,9 @@ python -m pytest tests/
 
 The auth page tests also verify that the header logo and account links navigate
 to the expected pages, and that choosing Français changes the login or
-registration route to its French version.
+registration route to its French version. Localization regression tests check
+that auth controls remain present and that account actions and form text are
+translated after switching to French.
 
 ## Login page object
 
