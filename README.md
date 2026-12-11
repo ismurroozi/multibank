@@ -1,37 +1,138 @@
 # Frontend automation
 
-This repository uses Python, pytest, and Playwright to run browser-based
-frontend checks with Chromium.
+This repository uses Python, pytest, and the Playwright synchronous API with
+page objects to exercise the live mb.io frontend. Chromium, Firefox, and WebKit
+are supported. The live-site checks need network access.
 
 ## Setup
 
-Create and activate a virtual environment, then install the Python dependencies
-and Playwright's Chromium browser:
+Create and activate a virtual environment, install dependencies, and install
+all three supported browser engines:
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m playwright install chromium
+python -m playwright install chromium firefox webkit
 ```
 
-On Linux CI, install the browser's system dependencies with
-`python -m playwright install --with-deps chromium`.
+On Linux CI, install browser system dependencies with:
 
-## Run the checks
+```sh
+python -m playwright install --with-deps chromium firefox webkit
+```
 
-The page-object checks navigate to the live mb.io pages, so they require
-network access. Run:
+## Scenarios covered
+
+- Login and registration page objects, controls, language options, and
+  navigation redirects.
+- French auth form/control and translation regression checks. Four known
+  localization failures are currently excluded in CI but remain enabled in
+  local full-suite runs.
+- Homepage components, desktop navigation, and mobile menu.
+- Invalid-route handling and homepage navigation links returning no 404/410
+  or server errors.
+- Responsive layout at 375px mobile and 1440px desktop, including viewport
+  bounds and horizontal-overflow checks.
+- Bounded failure when expected content does not load.
+- Explore promo banners, Spot market sections, category grouping, trading-pair
+  data, and reference/instrument API JSON responses.
+- iOS App Store and Android Google Play destination resolution.
+- Company / Why MultiBank page headings and content.
+
+## Run tests
+
+The default test run uses Chromium:
 
 ```sh
 python -m pytest
 ```
 
-To run only the page-object checks:
+Run a specific browser engine by selecting it on the command line:
 
 ```sh
-python -m pytest tests/
+python -m pytest --browser=chromium
+python -m pytest --browser=firefox
+python -m pytest --browser=webkit
 ```
+
+To run a focused cross-browser smoke set and keep separate execution evidence:
+
+```sh
+for browser in chromium firefox webkit; do
+  mkdir -p "reports/$browser"
+  python -m pytest \
+    --browser="$browser" \
+    tests/test_homepage.py \
+    tests/test_visual_regressions.py \
+    tests/test_explore_page.py::test_explore_api_responses_have_expected_payloads \
+    --html="reports/$browser/playwright-report.html" \
+    --self-contained-html \
+    --junitxml="reports/$browser/junit.xml"
+done
+```
+
+For CI-like behavior, exclude only the currently known French localization
+regressions:
+
+```sh
+python -m pytest -q \
+  -k "not french_auth_pages_keep_header_account_action and \
+  not french_auth_pages_do_not_show_english_text"
+```
+
+For the complete suite, omit `-k`; the known French localization tests will
+fail until the live site is corrected.
+
+## Read reports and cross-browser evidence
+
+Generate a self-contained HTML report and JUnit XML for a run:
+
+```sh
+mkdir -p reports
+python -m pytest \
+  --html=reports/playwright-report.html \
+  --self-contained-html \
+  --junitxml=reports/junit.xml
+```
+
+Open `reports/playwright-report.html` in a browser to review the summary,
+individual test results, captured assertion details, and failure tracebacks.
+The single-file report includes its own assets. The JUnit XML is intended for
+CI test-result publishers and automated processing.
+
+Cross-browser smoke runs save one HTML and one JUnit report per engine under
+`reports/chromium/`, `reports/firefox/`, and `reports/webkit/`. Compare these
+reports for browser-specific failures; a report is evidence only for the tests
+and browser named in that run. GitHub Actions runs the CI-selected suite in a
+Chromium/Firefox/WebKit matrix and uploads a
+`playwright-test-reports-<browser>` artifact for each engine, including on
+failure.
+
+## Debug failures
+
+1. Re-run only the failing test and browser, for example:
+
+   ```sh
+   python -m pytest -vv --browser=webkit \
+     tests/test_homepage.py::test_homepage_mobile_menu
+   ```
+
+2. Use `-s` to show test output and `--tb=long` for expanded tracebacks:
+
+   ```sh
+   python -m pytest -s --tb=long --browser=firefox tests/test_explore_page.py
+   ```
+
+3. Generate an HTML/JUnit report for the focused run and inspect the failing
+   test entry. Verify the page URL, response status, and whether the same
+   failure reproduces in another browser.
+4. For live-site failures, check network access and site/API availability
+   before treating a transient outage or access denial as an application
+   regression. Do not weaken assertions without confirming the expected
+   behavior.
+
+## Page objects and tests
 
 The auth page tests also verify that the header logo and account links navigate
 to the expected pages, and that choosing Français changes the login or
@@ -140,7 +241,7 @@ instrument API responses, including their JSON shape. The parameterized visual
 layout checks cover desktop at 1440px and mobile at 375px, verifying responsive
 navigation, hero bounds, and the absence of horizontal overflow.
 
-GitHub Actions runs the Chromium suite on pushes and pull requests.
-The workflow currently excludes the four French-auth localization regression
-cases because the live site is known to fail them; they remain enabled for
-local runs so the defects stay visible.
+GitHub Actions runs the suite on pushes and pull requests using Chromium,
+Firefox, and WebKit. It currently excludes the four French-auth localization
+regression cases because the live site is known to fail them; they remain
+enabled for local full-suite runs so the defects stay visible.
