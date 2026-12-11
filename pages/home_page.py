@@ -40,6 +40,9 @@ class HomePage:
         self.open_account_link = page.get_by_role(
             "link", name="Open an account"
         )
+        self.explore_all_assets_link = page.get_by_role(
+            "link", name="Explore all assets"
+        )
         self.open_menu_button = page.get_by_role("button", name="Open menu")
         self.mobile_menu = page.get_by_role("dialog")
         self.mobile_navigation = self.mobile_menu.get_by_role("navigation")
@@ -55,6 +58,9 @@ class HomePage:
 
     def click_open_account(self) -> None:
         self.open_account_link.click()
+
+    def click_explore_all_assets(self) -> None:
+        self.explore_all_assets_link.click()
 
     def open_menu(self) -> None:
         self.open_menu_button.click()

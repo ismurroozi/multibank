@@ -30,7 +30,7 @@ python -m pytest
 To run only the page-object checks:
 
 ```sh
-python -m pytest tests/test_homepage.py tests/test_auth_page_objects.py
+python -m pytest tests/
 ```
 
 The auth page tests also verify that the header logo and account links navigate
@@ -115,4 +115,8 @@ def test_homepage_navigation(page):
 The page object exposes the main navigation, hero content, app download and
 account links, and the responsive menu button. Use `click_sign_in()`,
 `click_sign_up()`, or `click_open_account()` to follow the corresponding
-account actions.
+account actions. Its `click_explore_all_assets()` action opens the Explore
+page, modeled by `pages/explore_page.py`. Tests in
+`tests/test_explore_page.py` verify the Spot market section, category selection
+and grouping, and trading-pair symbols, names, prices, percentage changes, and
+chart cells.
