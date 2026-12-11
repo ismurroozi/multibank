@@ -31,6 +31,71 @@ def test_spot_market_renders_trading_pairs(explore_page: ExplorePage) -> None:
     assert explore_page.trading_pair_rows.count() > 0
 
 
+@pytest.mark.parametrize(
+    ("endpoint_path", "payload_kind", "required_fields"),
+    [
+        (
+            "/api/io/v1/refdata/config",
+            "object",
+            ("features", "supportedLanguages", "supportedQuotes"),
+        ),
+        (
+            "/api/io/v1/market/instruments",
+            "instruments",
+            ("code", "symbol", "type", "tradeEnabled"),
+        ),
+    ],
+    ids=["reference-config", "market-instruments"],
+)
+def test_explore_api_responses_have_expected_payloads(
+    page: Page,
+    endpoint_path: str,
+    payload_kind: str,
+    required_fields: tuple[str, ...],
+) -> None:
+    with page.expect_response(
+        lambda response: response.url.endswith(endpoint_path)
+    ) as response_info:
+        response = page.goto(ExplorePage.URL)
+
+    assert response is not None, "Explore navigation returned no HTTP response"
+    assert response.ok, f"Explore page returned HTTP {response.status}"
+
+    api_response = response_info.value
+    assert api_response.status == 200, (
+        f"{endpoint_path} returned HTTP {api_response.status}"
+    )
+    assert "application/json" in api_response.headers.get("content-type", ""), (
+        f"{endpoint_path} did not return JSON"
+    )
+
+    payload = api_response.json()
+    if payload_kind == "object":
+        assert isinstance(payload, dict), (
+            f"{endpoint_path} should return a JSON object"
+        )
+        assert set(required_fields) <= payload.keys(), (
+            f"{endpoint_path} is missing fields: "
+            f"{set(required_fields) - payload.keys()}"
+        )
+    else:
+        assert isinstance(payload, list) and payload, (
+            f"{endpoint_path} should return a non-empty JSON array"
+        )
+        for instrument in payload:
+            assert isinstance(instrument, dict), (
+                f"{endpoint_path} contains a non-object instrument"
+            )
+            assert set(required_fields) <= instrument.keys(), (
+                f"Instrument is missing fields: "
+                f"{set(required_fields) - instrument.keys()}"
+            )
+            if "displayName" in instrument:
+                assert instrument["displayName"], (
+                    f"Instrument {instrument['code']} has an empty display name"
+                )
+
+
 def test_marketing_banners_render_before_spot_market(
     explore_page: ExplorePage,
 ) -> None:

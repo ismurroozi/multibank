@@ -134,3 +134,13 @@ and section copy.
 missing or server-error responses across homepage navigation links, horizontal
 overflow at a 375px mobile viewport, and bounded timeouts when expected page
 content is missing.
+
+The Explore tests also validate the reference-configuration and market-
+instrument API responses, including their JSON shape. The parameterized visual
+layout checks cover desktop at 1440px and mobile at 375px, verifying responsive
+navigation, hero bounds, and the absence of horizontal overflow.
+
+GitHub Actions runs the Chromium suite on pushes and pull requests.
+The workflow currently excludes the four French-auth localization regression
+cases because the live site is known to fail them; they remain enabled for
+local runs so the defects stay visible.
