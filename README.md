@@ -32,6 +32,9 @@ python -m playwright install --with-deps chromium firefox webkit
 - Homepage components, desktop navigation, and mobile menu.
 - Invalid-route handling and homepage navigation links returning no 404/410
   or server errors.
+- Locale-aware navigation checks accept the site's region-selected language
+  prefix (for example, `/en` or `/en-AE`) rather than assuming one test-runner
+  region.
 - Responsive layout at 375px mobile and 1440px desktop, including viewport
   bounds and horizontal-overflow checks.
 - Bounded failure when expected content does not load.
