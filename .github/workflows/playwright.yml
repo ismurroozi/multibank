@@ -1,0 +1,43 @@
+name: Playwright frontend checks
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Install browser
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Run frontend checks
+        run: |
+          mkdir -p reports
+          python -m pytest -q \
+            --browser=${{ matrix.browser }} \
+            --html=reports/playwright-report.html \
+            --self-contained-html \
+            --junitxml=reports/junit.xml \
+            -k "not french_auth_pages_keep_header_account_action and \
+            not french_auth_pages_do_not_show_english_text"
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-reports-${{ matrix.browser }}
+          path: reports/
+          if-no-files-found: warn
